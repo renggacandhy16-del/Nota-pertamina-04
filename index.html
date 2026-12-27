@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nota SPBU Pertamina</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #d8d8d8;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      justify-content: center;
+    }
+
+    /* ===== FORM ===== */
+    .form-box {
+      background: #fff;
+      padding: 18px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+      width: 340px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .form-box h2 {
+      font-size: 16px;
+      color: #c00;
+      margin-bottom: 12px;
+    }
+    .form-box label {
+      display: block;
+      font-size: 12px;
+      margin-top: 8px;
+      margin-bottom: 2px;
+      color: #333;
+    }
+    .form-box input, .form-box select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 9px;
+      background: #e30613;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn:hover { background: #c00510; }
+    .btn-print {
+      background: #222;
+      margin-top: 7px;
+    }
+    .btn-print:hover { background: #000; }
+    .btn-bt {
+      background: #0057b8;
+      margin-top: 7px;
+    }
+    .btn-bt:hover { background: #004494; }
+    .btn-rawbt {
+      background: #2e7d32;
+      margin-top: 7px;
+    }
+    .btn-rawbt:hover { background: #1b5e20; }
+
+    #btStatus {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: none;
+      line-height: 1.4;
+    }
+    #btStatus.info { display: block; background: #e8f0fe; color: #1967d2; border: 1px solid #aecbfa; }
+    #btStatus.ok { display: block; background: #e6f4ea; color: #137333; border: 1px solid #a8dab5; }
+    #btStatus.err { display: block; background: #fce8e6; color: #c5221f; border: 1px solid #f5c2c0; }
+
+    /* ===== NOTA ===== */
+    #nota {
+      width: 286px;
+      background: #fff;
+      padding: 11px 12px 15px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11.7px;
+      line-height: 1.27;
+      color: #111;
+      box-shadow: 0 3px 16px rgba(0,0,0,0.2);
+      border: 1px solid #aaa;
+      height: fit-content;
+    }
+
+    /* Logo Pertamina monochrome hitam tepat di atas 4458115 */
+    .logo-wrap {
+      text-align: center;
+      margin-top: 8px;
+      margin-bottom: -2px;
+    }
+    .logo-wrap svg {
+      height: 28px;
+      width: auto;
+      display: inline-block;
+    }
+
+    .center { text-align: center; }
+    .bold { font-weight: bold; }
+
+    .dashed {
+      border-top: 1px dashed #333;
+      margin-top: 6px;
+      margin-bottom: 15px;
+    }
+
+    .header-line {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+    }
+
+    .item {
+      display: flex;
+      margin: 0.5px 0;
+    }
+    .item .lbl {
+      width: 138px;
+      flex-shrink: 0;
+    }
+    .item .val {
+      flex: 1;
+    }
+
+    .section-title {
+      text-align: left;
+      font-weight: normal;
+      margin: 2px 0 2px;
+    }
+
+    .cash-row {
+      margin-top: 5px;
+    }
+    .cash-label {
+      font-weight: normal;
+      letter-spacing: 0.5px;
+    }
+    .cash-amount {
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: normal;
+      margin-top: 2px;
+      padding-right: 2px;
+    }
+
+    .footer {
+      margin-top: 8px;
+      font-size: 10.5px;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    @media print {
+      @page { margin: 0mm; }
+      body {
+        background: #fff;
+        padding: 0;
+        display: block;
+      }
+      body * { visibility: hidden; }
+      #nota, #nota * {
+        visibility: visible;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #nota {
+        position: static;
+        margin: 0 auto;
+        box-shadow: none;
+        border: none;
+        width: 286px;
+      }
+      .logo-wrap svg {
+        display: inline-block !important;
+        height: 28px !important;
+        width: auto !important;
+      }
+      .form-box { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FORM -->
+  <div class="form-box">
+    <h2>Edit Data Nota</h2>
+
+    <label>Shift</label>
+    <select id="shift">
+      <option value="1">1</option>
+      <option value="2" selected>2</option>
+      <option value="3">3</option>
+    </select>
+
+    <label>No. Transaksi</label>
+    <input type="text" id="noTrans" value="6219516">
+
+    <label>Tanggal &amp; Waktu</label>
+    <input type="datetime-local" id="waktu" step="1" value="2026-12-26T17:31:36">
+
+    <label>Pulau / Pompa</label>
+    <select id="pompa">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4" selected>4</option>
+    </select>
+
+    <label>Operator</label>
+    <input type="text" id="operator" value="FAIZAL">
+
+    <label>Jenis BBM</label>
+    <select id="jenis">
+      <option value="PERTALITE" selected>PERTALITE</option>
+      <option value="PERTAMAX">PERTAMAX</option>
+      <option value="PERTAMAX TURBO">PERTAMAX TURBO</option>
+      <option value="DEXLITE">DEXLITE</option>
+      <option value="PERTAMINA DEX">PERTAMINA DEX</option>
+      <option value="BIO SOLAR">BIO SOLAR</option>
+    </select>
+
+    <label>Volume (liter)</label>
+    <input type="number" id="volume" value="19.80" step="0.01">
+
+    <label>Harga Non Subsidi (Rp/Liter)</label>
+    <input type="number" id="hargaNon" value="15929">
+
+    <label>Subsidi Pemerintah (Rp/Liter)</label>
+    <input type="number" id="hargaSubsidi" value="5929">
+
+    <label>Harga Jual (Rp/Liter)</label>
+    <input type="number" id="hargaJual" value="10000">
+
+    <label>Tanpa Subsidi (Total)</label>
+    <input type="number" id="tanpaSubsidi" value="315394">
+
+    <label>Subsidi Pemerintah (Total)</label>
+    <input type="number" id="subsidiTotal" value="117394">
+
+    <label>Dibayar Konsumen</label>
+    <input type="number" id="dibayar" value="198000">
+
+    <label>Cash</label>
+    <input type="number" id="cash" value="198000">
+
+    <button class="btn" onclick="updateNota()">Update Nota</button>
+    <button class="btn btn-print" onclick="printStandard()">Print Nota (Standar)</button>
+    <button class="btn btn-bt" onclick="printBluetooth()">Print via Bluetooth</button>
+    <button class="btn btn-rawbt" onclick="printRawBT()">Print via RawBT (Android)</button>
+    <div id="btStatus"></div>
+  </div>
+
+  <!-- NOTA -->
+  <div id="nota">
+    <div class="logo-wrap">
+      <svg id="pertaminaLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" width="180" height="36" aria-label="Pertamina">
+        <g fill="#000000">
+          <polygon points="8,64 36,64 60,28 32,28"/>
+          <polygon points="44,50 66,50 84,24 62,24"/>
+          <polygon points="38,20 62,20 74,4 50,4"/>
+        </g>
+        <text x="94" y="52" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="38" letter-spacing="1" fill="#000000">PERTAMINA</text>
+      </svg>
+    </div>
+
+    <div class="center bold">4458115</div>
+    <div class="center">SPBU DS. NGABENREJO</div>
+    <div class="center">DS. NGABENREJO KEC. GROBOGAN</div>
+
+    <div class="header-line">
+      <span>Shift: <span id="outShift">2</span></span>
+      <span>No. Trans: <span id="outNoTrans">6219516</span></span>
+    </div>
+    <div>Waktu: <span id="outWaktu">26/12/2026 17:31:36</span></div>
+
+    <div class="dashed"></div>
+
+    <div class="item">
+      <span class="lbl">Pulau/Pompa</span>
+      <span class="val">: <span id="outPompa">4</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Operator</span>
+      <span class="val">: <span id="outOperator">FAIZAL</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Jenis BBM</span>
+      <span class="val">: <span id="outJenis">PERTALITE</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Volume</span>
+      <span class="val">: <span id="outVolume">19.80</span> liter</span>
+    </div>
+
+    <div class="dashed"></div>
+
+    <div class="section-title">Informasi Harga BBM (Rp/Liter)</div>
+    <div class="item">
+      <span class="lbl">Harga Non Subsidi</span>
+      <span class="val">: <span id="outHargaNon">15,929</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Subsidi Pemerintah</span>
+      <span class="val">: <span id="outHargaSubsidi">5,929</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Harga Jual</span>
+      <span class="val">: <span id="outHargaJual">10,000</span></span>
+    </div>
+
+    <div class="dashed"></div>
+
+    <div class="section-title">Total Penjualan (Rp)</div>
+    <div class="item">
+      <span class="lbl">Tanpa Subsidi</span>
+      <span class="val">: <span id="outTanpa">315,394</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Subsidi Pemerintah</span>
+      <span class="val">: <span id="outSubsidiTotal">117,394</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Dibayar Konsumen</span>
+      <span class="val">: <span id="outDibayar">198,000</span></span>
+    </div>
+
+    <div class="dashed"></div>
+
+    <div class="cash-row">
+      <div class="cash-label">CASH</div>
+      <div class="cash-amount" id="outCash">198,000</div>
+    </div>
+
+    <div class="dashed"></div>
+
+    <div class="footer">
+      Anda mendapat subsidi dari<br>
+      Pemerintah sebesar Rp <span id="outFooterSubsidi">117,394</span><br>
+      (Perhitungan Subsidi Unaudited<br>
+      atau Estimasi). Gunakan BBM<br>
+      Subsidi secara bijak.
+    </div>
+  </div>
+
+  <script>
+    function formatRibuan(n) {
+      const cleaned = (n === null || n === undefined || n === '') ? '0' : String(n).replace(/[^0-9.-]/g, '');
+      const num = parseFloat(cleaned);
+      if (isNaN(num)) return '0';
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function formatWaktuFromInput(val) {
+      if (!val) return '';
+      const parts = val.split('T');
+      if (parts.length !== 2) return val;
+      const d = parts[0].split('-');
+      const t = parts[1].length === 5 ? parts[1] + ':00' : parts[1];
+      if (d.length !== 3) return val;
+      return `${d[2]}/${d[1]}/${d[0]} ${t}`;
+    }
+
+    function updateNota() {
+      document.getElementById('outShift').textContent = document.getElementById('shift').value;
+      document.getElementById('outNoTrans').textContent = document.getElementById('noTrans').value;
+      document.getElementById('outWaktu').textContent = formatWaktuFromInput(document.getElementById('waktu').value);
+      document.getElementById('outPompa').textContent = document.getElementById('pompa').value;
+      document.getElementById('outOperator').textContent = document.getElementById('operator').value;
+      document.getElementById('outJenis').textContent = document.getElementById('jenis').value;
+
+      const vol = parseFloat(document.getElementById('volume').value);
+      document.getElementById('outVolume').textContent = isNaN(vol) ? '0.00' : vol.toFixed(2);
+
+      document.getElementById('outHargaNon').textContent = formatRibuan(document.getElementById('hargaNon').value);
+      document.getElementById('outHargaSubsidi').textContent = formatRibuan(document.getElementById('hargaSubsidi').value);
+      document.getElementById('outHargaJual').textContent = formatRibuan(document.getElementById('hargaJual').value);
+
+      document.getElementById('outTanpa').textContent = formatRibuan(document.getElementById('tanpaSubsidi').value);
+      document.getElementById('outSubsidiTotal').textContent = formatRibuan(document.getElementById('subsidiTotal').value);
+      document.getElementById('outDibayar').textContent = formatRibuan(document.getElementById('dibayar').value);
+
+      document.getElementById('outCash').textContent = formatRibuan(document.getElementById('cash').value);
+      document.getElementById('outFooterSubsidi').textContent = formatRibuan(document.getElementById('subsidiTotal').value);
+    }
+
+    function printStandard() {
+      updateNota();
+      window.print();
+    }
+
+    function setBtStatus(msg, type) {
+      const el = document.getElementById('btStatus');
+      el.textContent = msg;
+      el.className = type || 'info';
+    }
+
+    async function getLogoEscPosBytes() {
+      try {
+        const svgEl = document.getElementById('pertaminaLogoSvg');
+        const svgData = new XMLSerializer().serializeToString(svgEl);
+        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        const img = await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = url;
+        });
+
+        const targetW = 240;
+        const targetH = Math.max(8, Math.round((img.height / img.width) * targetW));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        URL.revokeObjectURL(url);
+
+        const imgData = ctx.getImageData(0, 0, targetW, targetH).data;
+        const bytesPerRow = targetW / 8;
+        const header = [
+          0x1B, 0x61, 0x01,
+          0x1D, 0x76, 0x30, 0x00,
+          bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF,
+          targetH & 0xFF, (targetH >> 8) & 0xFF
+        ];
+
+        const bitmap = [];
+        for (let y = 0; y < targetH; y++) {
+          for (let xByte = 0; xByte < bytesPerRow; xByte++) {
+            let b = 0;
+            for (let bit = 0; bit < 8; bit++) {
+              const x = xByte * 8 + bit;
+              const idx = (y * targetW + x) * 4;
+              const r = imgData[idx];
+              const g = imgData[idx + 1];
+              const bl = imgData[idx + 2];
+              const lum = 0.299 * r + 0.587 * g + 0.114 * bl;
+              if (lum < 180) {
+                b |= (1 << (7 - bit));
+              }
+            }
+            bitmap.push(b);
+          }
+        }
+        return new Uint8Array([...header, ...bitmap, 0x0A]);
+      } catch (e) {
+        return new Uint8Array([]);
+      }
+    }
+
+    function buildEscPosBytes(logoBytes) {
+      updateNota();
+      const encoder = new TextEncoder();
+      const width = 32;
+      const dashedLine = '-'.repeat(width) + '\n\n';
+
+      const shift = document.getElementById('outShift').textContent;
+      const noTrans = document.getElementById('outNoTrans').textContent;
+      const waktu = document.getElementById('outWaktu').textContent;
+      const pompa = document.getElementById('outPompa').textContent;
+      const operator = document.getElementById('outOperator').textContent;
+      const jenis = document.getElementById('outJenis').textContent;
+      const volume = document.getElementById('outVolume').textContent;
+      const hargaNon = document.getElementById('outHargaNon').textContent;
+      const hargaSubsidi = document.getElementById('outHargaSubsidi').textContent;
+      const hargaJual = document.getElementById('outHargaJual').textContent;
+      const tanpa = document.getElementById('outTanpa').textContent;
+      const subsidiTotal = document.getElementById('outSubsidiTotal').textContent;
+      const dibayar = document.getElementById('outDibayar').textContent;
+      const cash = document.getElementById('outCash').textContent;
+
+      function padRight(str, len) {
+        str = String(str);
+        return str.length >= len ? str : str + ' '.repeat(len - str.length);
+      }
+      function padLeft(str, len) {
+        str = String(str);
+        return str.length >= len ? str : ' '.repeat(len - str.length) + str;
+      }
+      function row(lbl, val) {
+        return padRight(lbl, 19) + ': ' + val + '\n';
+      }
+
+      const chunks = [];
+      chunks.push(new Uint8Array([0x1B, 0x40]));
+      if (logoBytes && logoBytes.length > 0) {
+        chunks.push(logoBytes);
+      }
+      chunks.push(new Uint8Array([0x1B, 0x61, 0x01]));
+      chunks.push(new Uint8Array([0x1B, 0x45, 0x01]));
+      chunks.push(encoder.encode('4458115\n'));
+      chunks.push(new Uint8Array([0x1B, 0x45, 0x00]));
+      chunks.push(encoder.encode('SPBU DS. NGABENREJO\n'));
+      chunks.push(encoder.encode('DS. NGABENREJO KEC. GROBOGAN\n'));
+
+      chunks.push(new Uint8Array([0x1B, 0x61, 0x00]));
+      const hLeft = 'Shift: ' + shift;
+      const hRight = 'No. Trans: ' + noTrans;
+      const gap = Math.max(1, width - hLeft.length - hRight.length);
+      chunks.push(encoder.encode(hLeft + ' '.repeat(gap) + hRight + '\n'));
+      chunks.push(encoder.encode('Waktu: ' + waktu + '\n'));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(encoder.encode(row('Pulau/Pompa', pompa)));
+      chunks.push(encoder.encode(row('Operator', operator)));
+      chunks.push(encoder.encode(row('Jenis BBM', jenis)));
+      chunks.push(encoder.encode(row('Volume', volume + ' liter')));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(encoder.encode('Informasi Harga BBM (Rp/Liter)\n'));
+      chunks.push(encoder.encode(row('Harga Non Subsidi', hargaNon)));
+      chunks.push(encoder.encode(row('Subsidi Pemerintah', hargaSubsidi)));
+      chunks.push(encoder.encode(row('Harga Jual', hargaJual)));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(encoder.encode('Total Penjualan (Rp)\n'));
+      chunks.push(encoder.encode(row('Tanpa Subsidi', tanpa)));
+      chunks.push(encoder.encode(row('Subsidi Pemerintah', subsidiTotal)));
+      chunks.push(encoder.encode(row('Dibayar Konsumen', dibayar)));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(encoder.encode('CASH\n'));
+      chunks.push(encoder.encode(padLeft(cash, width) + '\n'));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(new Uint8Array([0x1B, 0x61, 0x01]));
+      chunks.push(encoder.encode('Anda mendapat subsidi dari\n'));
+      chunks.push(encoder.encode('Pemerintah sebesar Rp ' + subsidiTotal + '\n'));
+      chunks.push(encoder.encode('(Perhitungan Subsidi Unaudited\n'));
+      chunks.push(encoder.encode('atau Estimasi). Gunakan BBM\n'));
+      chunks.push(encoder.encode('Subsidi secara bijak.\n\n\n\n'));
+
+      let totalLen = 0;
+      for (const c of chunks) totalLen += c.length;
+      const result = new Uint8Array(totalLen);
+      let offset = 0;
+      for (const c of chunks) {
+        result.set(c, offset);
+        offset += c.length;
+      }
+      return result;
+    }
+
+    let btDevice = null;
+    let btCharacteristic = null;
+
+    const BT_SERVICE_UUIDS = [
+      '000018f0-0000-1000-8000-00805f9b34fb',
+      '0000ffe0-0000-1000-8000-00805f9b34fb',
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+      '0000ff00-0000-1000-8000-00805f9b34fb',
+      '0000af30-0000-1000-8000-00805f9b34fb'
+    ];
+
+    async function connectBluetoothPrinter() {
+      if (!navigator.bluetooth) {
+        throw new Error('Browser ini tidak mendukung Web Bluetooth. Gunakan Google Chrome atau tombol RawBT di Android.');
+      }
+
+      if (btDevice && btDevice.gatt && btDevice.gatt.connected && btCharacteristic) {
+        return btCharacteristic;
+      }
+
+      setBtStatus('Mencari printer Bluetooth...', 'info');
+      btDevice = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: BT_SERVICE_UUIDS
+      });
+
+      btDevice.addEventListener('gattserverdisconnected', () => {
+        btCharacteristic = null;
+        setBtStatus('Koneksi printer Bluetooth terputus.', 'info');
+      });
+
+      setBtStatus('Menghubungkan ke ' + (btDevice.name || 'Printer') + '...', 'info');
+      const server = await btDevice.gatt.connect();
+
+      let writableChar = null;
+      for (const uuid of BT_SERVICE_UUIDS) {
+        try {
+          const service = await server.getPrimaryService(uuid);
+          const chars = await service.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.writeWithoutResponse || ch.properties.write) {
+              writableChar = ch;
+              break;
+            }
+          }
+          if (writableChar) break;
+        } catch (e) {}
+      }
+
+      if (!writableChar) {
+        const services = await server.getPrimaryServices();
+        for (const service of services) {
+          const chars = await service.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.writeWithoutResponse || ch.properties.write) {
+              writableChar = ch;
+              break;
+            }
+          }
+          if (writableChar) break;
+        }
+      }
+
+      if (!writableChar) {
+        throw new Error('Tidak ditemukan karakteristik tulis (write) pada printer ini. Coba gunakan tombol RawBT.');
+      }
+
+      btCharacteristic = writableChar;
+      return btCharacteristic;
+    }
+
+    async function printBluetooth() {
+      try {
+        const ch = await connectBluetoothPrinter();
+        setBtStatus('Menyiapkan data cetak & logo...', 'info');
+        const logoBytes = await getLogoEscPosBytes();
+        const data = buildEscPosBytes(logoBytes);
+
+        const chunkSize = 20;
+        for (let i = 0; i < data.length; i += chunkSize) {
+          const slice = data.slice(i, i + chunkSize);
+          if (ch.properties.writeWithoutResponse) {
+            await ch.writeValueWithoutResponse(slice);
+          } else {
+            await ch.writeValue(slice);
+          }
+          await new Promise(r => setTimeout(r, 25));
+        }
+        setBtStatus('Nota berhasil dikirim ke printer Bluetooth!', 'ok');
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        if (msg.toLowerCase().includes('permissions policy')) {
+          setBtStatus('Gagal: Akses Bluetooth diblokir oleh Google Sites / iframe. Buka file HTML langsung di Chrome atau gunakan tombol "Print via RawBT (Android)".', 'err');
+        } else {
+          setBtStatus('Gagal cetak Bluetooth: ' + msg, 'err');
+        }
+      }
+    }
+
+    async function printRawBT() {
+      try {
+        setBtStatus('Membuka aplikasi RawBT...', 'info');
+        const logoBytes = await getLogoEscPosBytes();
+        const data = buildEscPosBytes(logoBytes);
+        let binary = '';
+        for (let i = 0; i < data.length; i++) {
+          binary += String.fromCharCode(data[i]);
+        }
+        const b64 = btoa(binary);
+        window.location.href = 'rawbt:base64,' + b64;
+        setBtStatus('Perintah cetak dikirim ke RawBT.', 'ok');
+      } catch (err) {
+        setBtStatus('Gagal mengirim ke RawBT: ' + (err.message || err), 'err');
+      }
+    }
+
+    document.querySelectorAll('.form-box input, .form-box select').forEach(el => {
+      el.addEventListener('input', updateNota);
+      el.addEventListener('change', updateNota);
+    });
+
+    updateNota();
+  </script>
+</body>
+</html>
